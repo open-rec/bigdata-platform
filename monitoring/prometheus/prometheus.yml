@@ -2,20 +2,14 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+# Applications can mount additional job lists here without replacing the infrastructure jobs.
+scrape_config_files:
+  - /etc/prometheus/scrape.d/*.yml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:
       - targets: ["prometheus:9090"]
-
-  - job_name: rec-server
-    metrics_path: /actuator/prometheus
-    static_configs:
-      - targets: ["rec-server:13579"]
-
-  - job_name: rank-engine
-    metrics_path: /metrics
-    static_configs:
-      - targets: ["rank-engine:8123"]
 
   - job_name: redis
     static_configs:

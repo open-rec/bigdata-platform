@@ -342,8 +342,6 @@ smoke_zookeeper() {
 smoke_kafka() {
   check "kafka topics" compose exec -T kafka-1 \
     kafka-topics.sh --bootstrap-server kafka-1:9092 --list
-  check "kafka topic 'event' replicated" compose exec -T kafka-1 \
-    bash -c 'kafka-topics.sh --bootstrap-server kafka-1:9092 --describe --topic event | grep -q "ReplicationFactor: 3"'
 }
 
 smoke_hdfs() {
@@ -577,7 +575,7 @@ main() {
     init)    cmd_init "$@" ;;
     smoke)   cmd_smoke "$@" ;;
     shell)   cmd_shell "$@" ;;
-    config)  compose config ;;
+    config)  compose config "$@" ;;
     ""|-h|--help|help) usage ;;
     *)       usage; die "unknown command '$cmd'" ;;
   esac

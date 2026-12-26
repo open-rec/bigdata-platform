@@ -147,13 +147,11 @@ Prometheus is available at <http://localhost:9091>. Grafana is available at
 <http://localhost:3000>; the default credentials come from `GRAFANA_ADMIN_USER` and
 `GRAFANA_ADMIN_PASSWORD` in `.env`. Grafana's default Prometheus data source is provisioned
 automatically, so dashboards and exporters can be added without manual data-source setup.
-The provisioned `OpenRec rec-server API` dashboard is also embedded by rec-console. Anonymous
-Grafana access is limited to the Viewer role so the console can render it; administrative changes
-still require the configured Grafana credentials.
-
-This initial observability layer scrapes Prometheus itself. Platform components should be added to
-`monitoring/prometheus/prometheus.yml` as their native Prometheus endpoints or exporters are enabled.
-Prometheus retains metrics for 15 days by default; change `PROMETHEUS_RETENTION` in `.env` when a
+The base configuration includes infrastructure scrape jobs and a Prometheus data source.
+Applications can mount extra scrape files under `/etc/prometheus/scrape.d/*.yml`.
+Each file contains a `scrape_configs` list. Use a Compose override to add a Grafana
+dashboard provider under `/etc/grafana/provisioning/dashboards`. The base configuration
+leaves anonymous access and embedding disabled. Prometheus retains metrics for 15 days by default; change `PROMETHEUS_RETENTION` in `.env` when a
 different local retention window is required.
 
 ### lifecycle examples
@@ -290,68 +288,28 @@ Note that the three ZooKeeper nodes now all listen on **2181** inside the networ
 host ports differ). HBase composes its connect string from `hbase.zookeeper.quorum` plus a single
 `clientPort`, so per-node client ports could not be expressed there.
 
-## connecting the open-rec services
+## Application configuration
 
-`rec-server` in `cluster` mode publishes pushed items, users and events to Kafka
-(`server.pushService=pushKafkaService`). Point it at the brokers in
-`rec-server/server/src/main/resources/application-cluster.properties`:
+The platform starts without business topics. Set `KAFKA_TOPICS` to a comma-separated list
+for the idempotent `kafka-init` job. Set `KAFKA_TOPIC_PARTITIONS` and
+`KAFKA_TOPIC_REPLICATION` to choose defaults for new topics. Broker auto-creation stays off.
 
-```properties
-spring.kafka.bootstrap-servers=localhost:19092,localhost:29092,localhost:39092
+```bash
+KAFKA_TOPICS=orders,shipments ./platform.sh up kafka
+./platform.sh smoke kafka
 ```
 
-The topics it writes — `item`, `user`, `event` — are created by the `kafka-init` one-shot with 12
-partitions and replication factor 3 (`KAFKA_TOPICS` in `.env`). Auto-creation is deliberately off, so
-a typo in a topic name fails loudly instead of silently creating a single-replica topic.
+Generic smoke checks broker access. Applications own checks for topic names and replication.
+Use standard Compose overrides to supply extra mounts, Airflow task variables or monitoring
+configuration. The base file must come first.
 
-Watch the ingest path:
-
-```shell
-docker exec -it kafka-1 kafka-console-consumer \
-  --bootstrap-server kafka-1:9092 --topic event --from-beginning
+```bash
+COMPOSE_FILE="$PWD/docker-compose.yml:/absolute/path/to/application.yml" ./platform.sh config --quiet
 ```
 
-Current producers send a version 1 mutation envelope, serialized through rec-server's Jackson 3
-JSON utility. Entity fields are nested under `data` and retain camelCase names
-(`userId`, `itemId`, `pubTime`, `isLogin`, `extFields`), for example:
-
-```json
-{"schemaVersion":1,"entityType":"item","operation":"UPDATE","occurredAt":1792022400000,"data":{"id":"item_1","scene":"scene_0","status":1}}
-```
-
-`occurredAt` is the mutation timestamp in milliseconds; entity business-time fields retain their
-own contract. Kafka ordering keys are item ID for items, user ID for users, and source user ID
-for events. Consumers must process `operation`, including user/item tombstones, rather than
-interpreting the envelope as a bare entity. data-processor also accepts legacy bare-entity JSON
-as INSERT for compatibility. Public event DELETE is rejected in cluster mode; downstream event
-tombstone handling is a separate consumer capability.
-
-If you run a consumer or a Spark job **inside** this network, use the internal broker addresses; join
-the network with `--network openrec-bigdata`.
-
-For the serving layer, point host-side clients at Redis's shifted host port and make the
-Elasticsearch password agree:
-
-```properties
-redis.hostName=127.0.0.1
-redis.port=6380
-es.host=127.0.0.1
-es.port=9200
-es.user=elastic
-es.password=openrec-es-password   # must equal ELASTIC_PASSWORD in .env
-```
-
-The Standalone order is `up standalone` -> run `openrec/init` -> start `rec-server`. Configure and
-start `rank-engine` only when the graph's rank node is enabled; its Redis endpoint is
-`localhost:6380`.
-
-Seed the serving layer with the standalone loader:
-
-```shell
-cd ../openrec
-java -cp init/target/rec-example-init-0.2.1-jar-with-dependencies.jar \
-  com.openrec.example.InitServingData standalone 127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
-```
+For OpenRec v0.2.2 and later, use the [distribution wrapper](https://github.com/open-rec/openrec/tree/master/platform)
+or its normal standalone and cluster startup scripts. They supply the recommendation dashboard,
+service scrape jobs, Kafka topics, Airflow DAGs and scheduler settings.
 
 ## component notes
 

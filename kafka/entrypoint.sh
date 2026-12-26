@@ -5,7 +5,7 @@
 #
 # Roles:
 #   broker   the Kafka broker (default)
-#   init     create the topics listed in TOPICS, then exit (idempotent)
+#   init     create the topics listed in KAFKA_TOPICS, then exit (idempotent)
 #   <other>  executed verbatim, e.g. `kafka-topics --list ...` or `bash`
 #
 # Every KAFKA_<NAME> variable becomes the property <name> with underscores
@@ -111,7 +111,9 @@ case "${ROLE}" in
     partitions="${KAFKA_TOPIC_PARTITIONS:-12}"
     replication="${KAFKA_TOPIC_REPLICATION:-3}"
     wait_for_broker
-    for topic in ${KAFKA_TOPICS//,/ }; do
+    IFS=, read -ra topics <<< "${KAFKA_TOPICS:-}"
+    for topic in "${topics[@]}"; do
+      [[ -n "$topic" ]] || continue
       echo "ensuring topic '${topic}' (${partitions} partitions, rf ${replication})"
       kafka-topics.sh --bootstrap-server "${bootstrap}" --create --if-not-exists \
         --topic "${topic}" --partitions "${partitions}" --replication-factor "${replication}"
