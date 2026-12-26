@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 — release candidate, 2026-12-26
+## 0.2.1 — 2026-12-26
 
 - Update example Java artifact paths for OpenRec v0.2.1. Platform images, ports and persistent volume layouts are unchanged.
 

@@ -1,6 +1,6 @@
 # bigdata-platform
 
-[v0.2.1 release candidate](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/open-rec/bigdata-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/bigdata-platform/actions/workflows/ci.yml)
 ![Docker Compose](https://img.shields.io/badge/runtime-Docker_Compose-2496ED?logo=docker&logoColor=white)
