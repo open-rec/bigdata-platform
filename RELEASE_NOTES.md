@@ -1,20 +1,8 @@
-# bigdata-platform v0.2.0
+# bigdata-platform v0.2.1
 
-Released: 2026-10-18
+Source release candidate for OpenRec, prepared 2026-12-26.
 
-Part of the coordinated OpenRec v0.2.0 source release.
+- Update example Java artifact paths for OpenRec v0.2.1. Platform images, ports and persistent volume layouts are unchanged.
 
-## Changes since v0.1.0
-
-- Add an optional configurable CUDA 12.9 vLLM embedding service.
-- Support reuse of local images for regression runs and document versioned Kafka mutations.
-
-## Installation and compatibility
-
-Standalone and cluster retain distinct dependency closures. Use platform.sh for lifecycle operations. vLLM is optional and must match the title-vector encoder and dimensions. Preserve persistent storage and replace sample credentials for deployment.
-
-See the [distribution upgrade and rollback instructions](https://github.com/open-rec/openrec/blob/v0.2.0/RELEASE_NOTES.md) for the complete compatible component set and persisted configuration migrations.
-
-## Validation and publication
-
-The [validation record](https://github.com/open-rec/openrec/blob/v0.2.0/release/VALIDATION.md) distinguishes release checks from maintainer-reported prior CI and integration results. GitHub Actions publishes source archives and SHA-256 checksums; Maven Central, PyPI and versioned container registries are not populated by this workflow.
+Use the matching commits in the OpenRec distribution manifest. For rollback restore the
+compatible v0.2.0 component set and its saved state. See [earlier changes](CHANGELOG.md).

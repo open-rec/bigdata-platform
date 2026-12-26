@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — release candidate, 2026-12-26
+
+- Update example Java artifact paths for OpenRec v0.2.1. Platform images, ports and persistent volume layouts are unchanged.
+
 ## 0.2.0 — 2026-10-18
 
 - Add an optional configurable CUDA 12.9 vLLM embedding service.
