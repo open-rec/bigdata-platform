@@ -1,6 +1,4 @@
-# bigdata-platform
-
-[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+# OpenRec Data Platform
 
 [![CI](https://github.com/open-rec/bigdata-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/bigdata-platform/actions/workflows/ci.yml)
 ![Docker Compose](https://img.shields.io/badge/runtime-Docker_Compose-2496ED?logo=docker&logoColor=white)
@@ -9,7 +7,13 @@
 ![Spark](https://img.shields.io/badge/Spark-4.0.4-E25A1C?logo=apachespark&logoColor=white)
 ![Flink](https://img.shields.io/badge/Flink-2.2.1-E6526F?logo=apacheflink&logoColor=white)
 
-The infrastructure OpenRec runs on, as one Docker Compose project with two peer deployment modes:
+Start and monitor the storage, processing and scheduling services that support OpenRec.
+Use `platform.sh` to bring up infrastructure and its dependencies with Docker Compose.
+To run the full application with sample data, follow the distribution's
+[standalone](https://github.com/open-rec/openrec/tree/master/standalone) or
+[cluster](https://github.com/open-rec/openrec/tree/master/cluster) guide.
+
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Infrastructure quick start](#quick-start) · [Ports](#ports) · [Observability](#observability) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 | Mode | Components | Intended use |
 |---|---|---|
