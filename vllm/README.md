@@ -58,7 +58,7 @@ export EMBEDDING_ENDPOINT=http://vllm:8000/v1/embeddings
 ```
 
 The example builds/starts vLLM, waits for a real embedding response, compares samples
-against `model/recall/item/item_title_emb.csv`, then initializes the global
+against `openrec/model/recall/item/item_title_emb.csv` in the OpenRec workspace, then initializes the global
 `query-title-emb-index` alias. `VLLM_PORT` controls the host-side verification
 URL; `EMBEDDING_VERIFY_ENDPOINT` can explicitly override it.
 
