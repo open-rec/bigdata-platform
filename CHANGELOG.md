@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-27
+
+- Allow applications to supply monitoring, Kafka topics and Airflow configuration through Compose overlays.
+- Use the OpenRec distribution's `platform/platform.sh` for OpenRec deployments. Direct platform startup uses generic defaults.
+- Preserve existing named volumes when switching deployments. Review custom overrides before restarting services.
+
 ## 0.2.1 — 2026-12-26
 
 - Update example Java artifact paths for OpenRec v0.2.1. Platform images, ports and persistent volume layouts are unchanged.

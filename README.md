@@ -13,7 +13,7 @@ To run the full application with sample data, follow the distribution's
 [standalone](https://github.com/open-rec/openrec/tree/master/standalone) or
 [cluster](https://github.com/open-rec/openrec/tree/master/cluster) guide.
 
-[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Infrastructure quick start](#quick-start) · [Ports](#ports) · [Observability](#observability) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Infrastructure quick start](#quick-start) · [Ports](#ports) · [Observability](#observability) · [v0.2.2 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 | Mode | Components | Intended use |
 |---|---|---|
@@ -412,7 +412,7 @@ savepoints use HDFS paths under `/openrec/checkpoints/flink` and `/openrec/savep
 
 ```shell
 ./platform.sh up flink
-docker cp ../data-processor/flink/target/rec-flink-0.2.1.jar \
+docker cp ../data-processor/flink/target/rec-flink-0.2.2.jar \
   flink-jobmanager:/opt/flink/jobs/openrec-features.jar
 docker exec flink-jobmanager flink run -d \
   -c com.openrec.dp.flink.DpJob /opt/flink/jobs/openrec-features.jar
