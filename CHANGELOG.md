@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 — 2026-12-29
+
+- Skip Kafka and HBase scrapes in Standalone to avoid false alarms. Cluster keeps both exporters.
+- Split the operations reference into focused deployment and service guides.
+- Keep the existing storage images and topology. OpenRec supplies its experiment topic and dashboards through the distribution overrides.
+
 ## 0.2.2 — 2026-12-27
 
 - Allow applications to supply monitoring, Kafka topics and Airflow configuration through Compose overlays.

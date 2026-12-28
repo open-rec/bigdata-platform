@@ -1,0 +1,2 @@
+# Neither Kafka nor HBase is deployed in standalone mode.
+scrape_configs: []

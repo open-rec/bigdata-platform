@@ -1134,6 +1134,7 @@ services:
       - "${PROMETHEUS_PORT}:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/${PLATFORM_MONITORING_MODE:-cluster}.yml:/etc/prometheus/scrape.d/infrastructure.yml:ro
       - prometheus-data:/prometheus
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]

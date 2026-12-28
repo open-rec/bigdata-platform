@@ -187,6 +187,11 @@ cmd_up() {
   mapfile -t normalized < <(normalize_components "${requested[@]}")
   validate_components "${normalized[@]}"
   mapfile -t components < <(dependency_components_for "${normalized[@]}")
+  # Direct Compose deployments retain the full target set by default.
+  case "${requested[*]}" in
+    standalone|storage) export PLATFORM_MONITORING_MODE=standalone ;;
+    cluster|all) export PLATFORM_MONITORING_MODE=cluster ;;
+  esac
   note "starting: ${components[*]}"
   # A locally rebuilt image makes Compose recreate its old container. Docker
   # can try to bind the replacement before the stopped container's
