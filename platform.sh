@@ -16,16 +16,16 @@
 #   ./platform.sh pull [mode|component...] pre-pull third-party images
 #   ./platform.sh init [component...]   re-run the bootstrap one-shots
 #   ./platform.sh smoke [component...]  verify what is running
-#   ./platform.sh shell <target>        zk|kafka|hdfs|hive|hbase|spark|flink|airflow|redis|es|prometheus|grafana
+#   ./platform.sh shell <target>        zk|kafka|hdfs|hive|hbase|spark|flink|airflow|postgresql|redis|es|prometheus|grafana
 #   ./platform.sh config                resolved compose config
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-readonly COMPONENTS=(zookeeper kafka hdfs yarn hive hbase spark flink airflow redis elasticsearch monitoring vllm)
+readonly COMPONENTS=(zookeeper kafka hdfs yarn hive hbase spark flink airflow postgresql redis elasticsearch monitoring vllm)
 readonly STANDALONE_COMPONENTS=(redis elasticsearch monitoring)
-readonly CLUSTER_COMPONENTS=(zookeeper kafka hdfs yarn hive hbase spark flink airflow redis elasticsearch monitoring)
+readonly CLUSTER_COMPONENTS=(zookeeper kafka hdfs yarn hive hbase spark flink airflow postgresql redis elasticsearch monitoring)
 
 # --- docker compose v2 / v1 ------------------------------------------------
 if docker compose version >/dev/null 2>&1; then
@@ -46,7 +46,7 @@ note() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 # command uses the same closure.
 profiles_for() {
   case "$1" in
-    zookeeper|kafka|hdfs|yarn|hive|hbase|spark|flink|airflow|redis|elasticsearch|monitoring|vllm)
+    zookeeper|kafka|hdfs|yarn|hive|hbase|spark|flink|airflow|postgresql|redis|elasticsearch|monitoring|vllm)
       echo "$1"
       ;;
     *)         die "unknown component '$1' (valid: ${COMPONENTS[*]} all)" ;;
@@ -69,6 +69,7 @@ dependency_components_for() {
       spark)         printf '%s\n' hdfs spark ;;
       flink)         printf '%s\n' hdfs flink ;;
       airflow)       echo "airflow" ;;
+      postgresql)    echo "postgresql" ;;
       redis)         echo "redis" ;;
       elasticsearch) echo "elasticsearch" ;;
       monitoring)    echo "monitoring" ;;
@@ -85,7 +86,7 @@ validate_components() {
   local component
   for component in "$@"; do
     case "$component" in
-      zookeeper|kafka|hdfs|yarn|hive|hbase|spark|flink|airflow|redis|elasticsearch|monitoring|vllm|all) ;;
+      zookeeper|kafka|hdfs|yarn|hive|hbase|spark|flink|airflow|postgresql|redis|elasticsearch|monitoring|vllm|all) ;;
       *) die "unknown component '$component' (valid: ${COMPONENTS[*]} all)" ;;
     esac
   done
@@ -98,6 +99,7 @@ normalize_components() {
   local component
   for component in "$@"; do
     case "$component" in
+      postgres|pg)           echo "postgresql" ;;
       es)                    echo "elasticsearch" ;;
       standalone|storage)    printf '%s\n' "${STANDALONE_COMPONENTS[@]}" ;;
       cluster|all)           printf '%s\n' "${CLUSTER_COMPONENTS[@]}" ;;
@@ -411,6 +413,13 @@ smoke_airflow() {
     bash -c 'airflow jobs check --job-type DagProcessorJob --hostname "$HOSTNAME"'
 }
 
+smoke_postgresql() {
+  check "postgresql application user" compose exec -T postgresql sh -ec '
+    PGPASSWORD=$APP_DB_PASSWORD psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+      -c "BEGIN; CREATE TEMP TABLE smoke(id integer); INSERT INTO smoke VALUES(1); ROLLBACK"
+  '
+}
+
 smoke_redis() {
   # sh, not bash: the redis image is alpine-based and ships busybox only.
   check "redis responds" compose exec -T redis redis-cli ping
@@ -474,6 +483,7 @@ component_running() {
     airflow)
       running airflow-db && running airflow-api-server && running airflow-scheduler \
         && running airflow-dag-processor ;;
+    postgresql) running postgresql ;;
     redis) running redis && running redis-exporter ;;
     elasticsearch) running elasticsearch && running elasticsearch-exporter ;;
     monitoring) running prometheus && running grafana ;;
@@ -522,11 +532,12 @@ cmd_shell() {
     spark) compose exec spark-master /opt/spark/bin/spark-sql ;;
     flink) compose exec flink-jobmanager bash ;;
     airflow) compose exec airflow-scheduler bash ;;
+    postgresql) compose exec postgresql sh -c 'PGPASSWORD=$APP_DB_PASSWORD exec psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$POSTGRES_DB"' ;;
     redis) compose exec redis redis-cli ;;
     es)    compose exec elasticsearch bash ;;
     prometheus) compose exec prometheus sh ;;
     grafana) compose exec grafana sh ;;
-    *)     die "shell target must be one of: zk kafka hdfs hive hbase spark flink airflow redis es prometheus grafana" ;;
+    *)     die "shell target must be one of: zk kafka hdfs hive hbase spark flink airflow postgresql redis es prometheus grafana" ;;
   esac
 }
 
@@ -545,7 +556,7 @@ open-rec bigdata-platform — docker compose control script
   ./platform.sh pull [mode|component...] pre-pull third-party images (default: all)
   ./platform.sh init [mode|component...] re-run bootstrap one-shots
   ./platform.sh smoke [mode|component...] verify a mode (default: standalone)
-  ./platform.sh shell <target>        zk|kafka|hdfs|hive|hbase|spark|flink|airflow|redis|es|prometheus|grafana
+  ./platform.sh shell <target>        zk|kafka|hdfs|hive|hbase|spark|flink|airflow|postgresql|redis|es|prometheus|grafana
   ./platform.sh config                dump the resolved compose config
 
 modes:
@@ -559,7 +570,7 @@ dependency closures (used by up/build/pull/init/smoke):
   kafka -> zookeeper kafka          hive  -> hdfs yarn hive
   yarn  -> hdfs yarn                hbase -> zookeeper hdfs hbase
   spark -> hdfs spark               flink -> hdfs flink
-  airflow, redis, elasticsearch, monitoring -> themselves
+  airflow, postgresql, redis, elasticsearch, monitoring -> themselves
 
 Component-level down stops only the named component; down standalone/cluster
 stops every component in that deployment mode.
