@@ -17,7 +17,7 @@ Run the shell examples from the `bigdata-platform` checkout.
 ./platform.sh pull [mode|component...] pre-pull third-party images (default: all)
 ./platform.sh init [mode|component...] re-run bootstrap one-shots (default: standalone)
 ./platform.sh smoke [mode|component...] verify a mode (default: standalone)
-./platform.sh shell <target>        zk | kafka | hdfs | hive | hbase | spark | airflow | redis | es | prometheus | grafana
+./platform.sh shell <target>        zk | kafka | hdfs | hive | hbase | spark | airflow | postgresql | redis | es | prometheus | grafana
 ./platform.sh config                dump the resolved compose config
 ```
 
@@ -35,6 +35,7 @@ needs HDFS. `up`, `build`, `pull`, `init`, and `smoke` use the same closure:
 | `spark` | hdfs, spark |
 | `flink` | hdfs, flink |
 | `airflow` | airflow |
+| `postgresql` | application database (aliases `postgres` and `pg`) |
 | `redis` | redis |
 | `elasticsearch` | elasticsearch |
 | `monitoring` | monitoring |

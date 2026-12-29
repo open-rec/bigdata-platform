@@ -23,7 +23,13 @@ jobs:
           bash -n platform.sh
           find . -path './.git' -prune -o -name '*.sh' -type f -exec bash -n {} +
       - name: Validate Compose configuration
-        run: docker compose config --quiet
+        run: docker compose --profile "*" config --quiet
+      - name: Check application PostgreSQL initialization
+        run: |
+          export APP_DB_PASSWORD="$(openssl rand -hex 24)"
+          export APP_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          docker compose --profile postgresql up -d --wait --wait-timeout 90 postgresql
+          ./platform.sh smoke postgresql
 
   java21-images:
     runs-on: ubuntu-latest

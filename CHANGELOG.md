@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 2026-12-29
+
+- Add PostgreSQL as an independently selectable platform service with persistent storage, an application role and a readiness check.
+- Document database initialization and recovery. Keep application metadata separate from Airflow and Hive storage.
+
 ## 0.2.5 — 2026-12-29
 
 - Skip Kafka and HBase scrapes in Standalone to avoid false alarms. Cluster keeps both exporters.

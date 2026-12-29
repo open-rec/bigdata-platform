@@ -12,7 +12,7 @@ to add the recommendation services and sample data.
 | Mode | Services |
 |---|---|
 | Standalone | Redis, Elasticsearch, Prometheus and Grafana |
-| Cluster | Adds ZooKeeper, Kafka, HDFS, YARN, Hive, HBase, Spark, Flink and Airflow |
+| Cluster | Adds ZooKeeper, Kafka, HDFS, YARN, Hive, HBase, Spark, Flink, Airflow and [application PostgreSQL](docs/storage.md#postgresql) |
 
 ## Quick start
 

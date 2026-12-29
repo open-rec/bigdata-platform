@@ -4,6 +4,30 @@
 
 Run the shell examples from the `bigdata-platform` checkout.
 
+## PostgreSQL
+
+The `postgresql` profile runs an application database with its own `app-pgdata` volume.
+It joins the Compose network at `postgresql:5432` and publishes no host port. The Hive
+metastore and Airflow databases retain separate credentials, volumes and lifecycles.
+Cluster includes this profile. Standalone omits it.
+
+Set `APP_DB_ADMIN_PASSWORD` and `APP_DB_PASSWORD` before creating the volume. The
+development defaults are suitable only for an isolated example. Set `APP_DB_NAME` and
+`APP_DB_USER` to override the default `application` database and login. The initialization
+script grants the login permission to create and use tables in the public schema.
+It has no superuser, database creation or role creation privileges.
+
+```bash
+./platform.sh up postgresql
+./platform.sh smoke postgresql
+./platform.sh shell postgresql
+./platform.sh down postgresql
+```
+
+Initialization runs only on an empty volume. Change existing credentials in PostgreSQL
+and update all clients together. Back up the database before an upgrade and test restores
+on a separate volume. The bundled instance has no standby or automatic failover.
+
 ## HDFS
 
 Two datanodes, replication 2. Configuration is four ordinary Hadoop XML files under `hadoop/conf/`,

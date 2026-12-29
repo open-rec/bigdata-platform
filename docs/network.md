@@ -18,6 +18,7 @@ the two open-rec services themselves: 13579 (`rec-server`) and 8123 (`rank-engin
 | datanode-1 / -2 | — | http://localhost:9864 , :9865 |
 | resourcemanager | — | http://localhost:8088 |
 | nodemanager-1 / -2 | — | http://localhost:8042 , :8043 |
+| postgresql (application database) | — | — |
 | hive-metastore-db (postgres) | 15432 | — |
 | hive-metastore | 9083 | — |
 | hiveserver2 | 10000 (JDBC) | http://localhost:10002 |
@@ -44,6 +45,7 @@ constantly, so both are spelled out:
 | Kafka | `kafka-1:9092,kafka-2:9092,kafka-3:9092` | `localhost:19092,localhost:29092,localhost:39092` |
 | ZooKeeper | `zookeeper-1:2181,zookeeper-2:2181,zookeeper-3:2181` | `localhost:22181,localhost:32181,localhost:42181` |
 | HDFS | `hdfs://namenode:8020` | `hdfs://localhost:8020` |
+| Application PostgreSQL | `postgresql:5432` | No published port |
 | Hive metastore | `thrift://hive-metastore:9083` | `thrift://localhost:9083` |
 | HiveServer2 | `jdbc:hive2://hiveserver2:10000` | `jdbc:hive2://localhost:10000` |
 | HBase | ZK quorum above, znode `/hbase` | Thrift on `localhost:9090` |
