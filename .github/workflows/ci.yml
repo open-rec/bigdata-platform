@@ -26,8 +26,9 @@ jobs:
         run: docker compose --profile "*" config --quiet
       - name: Check application PostgreSQL initialization
         run: |
-          export APP_DB_PASSWORD="$(openssl rand -hex 24)"
-          export APP_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export APP_DB_PASSWORD APP_DB_ADMIN_PASSWORD
+          APP_DB_PASSWORD="$(openssl rand -hex 24)"
+          APP_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
           docker compose --profile postgresql up -d --wait --wait-timeout 90 postgresql
           ./platform.sh smoke postgresql
 
@@ -40,8 +41,15 @@ jobs:
         component: [spark, flink]
     steps:
       - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
       - name: Build upgraded engine image
-        run: docker build -t openrec/${{ matrix.component }}:ci ./${{ matrix.component }}
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.component }}
+          tags: openrec/${{ matrix.component }}:ci
+          load: true
+          cache-from: type=gha,version=2,scope=engine-${{ matrix.component }}
+          cache-to: type=gha,version=2,scope=engine-${{ matrix.component }},mode=min,ignore-error=true
       - name: Verify Java runtime and engine launch
         env:
           ENGINE: ${{ matrix.component }}

@@ -17,7 +17,7 @@
 #   ./platform.sh init [component...]   re-run the bootstrap one-shots
 #   ./platform.sh smoke [component...]  verify what is running
 #   ./platform.sh shell <target>        zk|kafka|hdfs|hive|hbase|spark|flink|airflow|postgresql|redis|es|prometheus|grafana
-#   ./platform.sh config                resolved compose config
+#   ./platform.sh config [standalone|cluster]  resolved compose config
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -593,7 +593,15 @@ main() {
     init)    cmd_init "$@" ;;
     smoke)   cmd_smoke "$@" ;;
     shell)   cmd_shell "$@" ;;
-    config)  compose config "$@" ;;
+    config)
+      case "${1:-}" in
+        standalone|cluster)
+          local -a selected
+          mapfile -t selected < <(normalize_components "$1")
+          shift
+          compose_for "${selected[*]}" config "$@" ;;
+        *) compose config "$@" ;;
+      esac ;;
     ""|-h|--help|help) usage ;;
     *)       usage; die "unknown command '$cmd'" ;;
   esac
