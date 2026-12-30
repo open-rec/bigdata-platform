@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.8 — 2026-12-30
+
+- Use a shared image tag for prebuilt deployments while keeping service-specific versions for source builds.
+- Start a prepared set of local images without pulling or rebuilding them. Use upstream registry defaults for Airflow and monitoring.
+- Cache Spark and Flink image layers separately in CI and keep the engine launch checks.
+
 ## 0.2.7 — 2026-12-30
 
 - Build Spark with PyPI in CI and allow local mirrors through `SPARK_PIP_INDEX_URL`.

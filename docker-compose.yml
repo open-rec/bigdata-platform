@@ -71,7 +71,7 @@ volumes:
 # One build stanza per image, reused by every role that runs it. Anything a
 # service sets for itself wins over these.
 x-zookeeper: &zookeeper-image
-  image: ${IMAGE_PREFIX}/zookeeper:${ZOOKEEPER_VERSION}
+  image: ${IMAGE_PREFIX}/zookeeper:${PLATFORM_IMAGE_TAG:-${ZOOKEEPER_VERSION}}
   build:
     context: ./zookeeper
     args:
@@ -81,7 +81,7 @@ x-zookeeper: &zookeeper-image
   networks: [openrec-bigdata]
 
 x-kafka: &kafka-image
-  image: ${IMAGE_PREFIX}/kafka:${KAFKA_VERSION}
+  image: ${IMAGE_PREFIX}/kafka:${PLATFORM_IMAGE_TAG:-${KAFKA_VERSION}}
   build:
     context: ./kafka
     args:
@@ -92,7 +92,7 @@ x-kafka: &kafka-image
   networks: [openrec-bigdata]
 
 x-hadoop: &hadoop-image
-  image: ${IMAGE_PREFIX}/hadoop:${HADOOP_VERSION}
+  image: ${IMAGE_PREFIX}/hadoop:${PLATFORM_IMAGE_TAG:-${HADOOP_VERSION}}
   build:
     context: ./hadoop
     args:
@@ -101,7 +101,7 @@ x-hadoop: &hadoop-image
   networks: [openrec-bigdata]
 
 x-hive: &hive-image
-  image: ${IMAGE_PREFIX}/hive:${HIVE_VERSION}
+  image: ${IMAGE_PREFIX}/hive:${PLATFORM_IMAGE_TAG:-${HIVE_VERSION}}
   build:
     context: ./hive
     args:
@@ -111,7 +111,7 @@ x-hive: &hive-image
   networks: [openrec-bigdata]
 
 x-hbase: &hbase-image
-  image: ${IMAGE_PREFIX}/hbase:${HBASE_VERSION}
+  image: ${IMAGE_PREFIX}/hbase:${PLATFORM_IMAGE_TAG:-${HBASE_VERSION}}
   build:
     context: ./hbase
     args:
@@ -121,7 +121,7 @@ x-hbase: &hbase-image
   networks: [openrec-bigdata]
 
 x-spark: &spark-image
-  image: ${IMAGE_PREFIX}/spark:${SPARK_VERSION}
+  image: ${IMAGE_PREFIX}/spark:${PLATFORM_IMAGE_TAG:-${SPARK_VERSION}}
   build:
     context: ./spark
     args:
@@ -136,7 +136,7 @@ x-spark: &spark-image
   networks: [openrec-bigdata]
 
 x-flink: &flink-image
-  image: ${IMAGE_PREFIX}/flink:${FLINK_VERSION}
+  image: ${IMAGE_PREFIX}/flink:${PLATFORM_IMAGE_TAG:-${FLINK_VERSION}}
   build:
     context: ./flink
     args:
@@ -982,7 +982,7 @@ services:
   # cluster-aware and neither authenticates.
   # =========================================================================
   redis:
-    image: ${IMAGE_PREFIX}/redis:${REDIS_VERSION}
+    image: ${IMAGE_PREFIX}/redis:${PLATFORM_IMAGE_TAG:-${REDIS_VERSION}}
     build:
       context: ./redis
       args:
@@ -1101,7 +1101,7 @@ services:
   # generates its own self-signed certificate on first start.
   # =========================================================================
   elasticsearch:
-    image: ${IMAGE_PREFIX}/elasticsearch:${ELASTIC_VERSION}
+    image: ${IMAGE_PREFIX}/elasticsearch:${PLATFORM_IMAGE_TAG:-${ELASTIC_VERSION}}
     build:
       context: ./elasticsearch
       args:

@@ -23,11 +23,11 @@ images with upstream ones, as Elasticsearch does with its exporter.
 | HBase | random-access KV store for large-scale point lookups | `openrec/hbase` (Apache tarball) | `master`, `regionserver`, `thrift`, `rest` |
 | Spark | batch and structured-streaming compute, Kafka connector included | `openrec/spark` (`spark:4.0.4-scala2.13-java21-python3-ubuntu`) | `master`, `worker`, `history`, `jupyter`, `submit`, `sql` |
 | Flink | stateful streaming compute with HDFS checkpoints | `openrec/flink` (`flink`) | `jobmanager`, `taskmanager` |
-| Airflow | lightweight daily Hive/Spark workflow orchestration | `apache/airflow` via DaoCloud's Docker Hub mirror | `api-server`, `scheduler`, `dag-processor`, `init` |
+| Airflow | lightweight daily Hive/Spark workflow orchestration | `apache/airflow` | `api-server`, `scheduler`, `dag-processor`, `init` |
 | PostgreSQL | three independent stores for applications, Hive and Airflow | `postgres:${POSTGRES_VERSION}` | one database service per store |
 | Redis | online entity, event and filter state | `openrec/redis` (`redis`) | — |
 | Elasticsearch | versioned retrieval tables, text and vector indexes | `openrec/elasticsearch` (`docker.elastic.co`) | `server`, `certs` |
-| Prometheus + Grafana | metrics storage, queries, dashboards, and alerting foundation | upstream images via DaoCloud's Docker Hub mirror | — |
+| Prometheus + Grafana | metrics storage, queries, dashboards, and alerting foundation | upstream images | — |
 | Exporters | metrics for Redis, Elasticsearch, Kafka and HBase | upstream images configured by `*_EXPORTER_IMAGE` | one per monitored component |
 
 ## Deploying a component on its own
@@ -87,6 +87,8 @@ Use `platform.sh build/up/smoke vllm` with a configured local model mount and GP
 It is not part of the default standalone/cluster dependency closure.
 
 ## Spark package index
+
+Airflow and monitoring images use upstream names by default. Override individual entries such as `GRAFANA_IMAGE` to use a mirror. Set `IMAGE_PREFIX` and `PLATFORM_IMAGE_TAG` to use a coordinated set of prebuilt platform images. An empty tag keeps the per-component versions. Inspect the resolved set with `./platform.sh config standalone --images` or `./platform.sh config cluster --images`.
 
 The Spark image uses PyPI by default, including direct Docker builds in CI.
 To use a domestic mirror for a local build, run the command below. The same
