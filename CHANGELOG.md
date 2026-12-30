@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7 — 2026-12-30
+
+- Start individual services or groups such as monitoring with their required dependencies. Select only local Dockerfiles for image builds.
+- Default the independent Elasticsearch cluster to `elasticsearch`. Check the configured identity in the smoke test. OpenRec supplies `openrec-es` in both modes.
+- Use the same configurable PostgreSQL image tag for the separate application, Airflow and Hive databases.
+
 ## 0.2.6 — 2026-12-29
 
 - Add PostgreSQL as an independently selectable platform service with persistent storage, an application role and a readiness check.

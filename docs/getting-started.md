@@ -16,9 +16,9 @@ Run the shell examples from the `bigdata-platform` checkout.
   are at the bottom of `.env`.
 - `vm.max_map_count >= 262144` on the docker host, or Elasticsearch will refuse to start:
   `sudo sysctl -w vm.max_map_count=262144`.
-- Outbound network on first run: every image is built locally, pulling the upstream bases plus the
-  ZooKeeper, Kafka and HBase release tarballs from the configured mainland mirror, Hive's Postgres JDBC driver
-  Spark's Kafka connector jars, and Flink's shaded Hadoop client jars from Maven Central.
+- Outbound network on first run. Compose pulls PostgreSQL, Airflow, monitoring services
+  and exporters directly. [Local builds](images.md) also download base images, Apache
+  release archives and the required JDBC, Kafka and Hadoop client jars.
 
 ## Quick start
 

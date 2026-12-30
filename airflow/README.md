@@ -2,6 +2,10 @@
 
 This profile runs a small Airflow 3 deployment for batch orchestration.
 
+Compose runs the upstream `AIRFLOW_IMAGE` for migration, API/UI, scheduler and DAG
+processing. The separate `airflow-db` service uses `postgres:${POSTGRES_VERSION}`
+and its own data volume. Neither image requires a local Dockerfile.
+
 - PostgreSQL metadata database;
 - API server and Web UI;
 - scheduler with `LocalExecutor`;

@@ -40,7 +40,7 @@ savepoints use HDFS paths under `/openrec/checkpoints/flink` and `/openrec/savep
 
 ```shell
 ./platform.sh up flink
-docker cp ../data-processor/flink/target/rec-flink-0.2.6.jar \
+docker cp ../data-processor/flink/target/rec-flink-0.2.7.jar \
   flink-jobmanager:/opt/flink/jobs/openrec-features.jar
 docker exec flink-jobmanager flink run -d \
   -c com.openrec.dp.flink.DpJob /opt/flink/jobs/openrec-features.jar

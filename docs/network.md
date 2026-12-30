@@ -84,6 +84,6 @@ configuration. The base file must come first.
 COMPOSE_FILE="$PWD/docker-compose.yml:/absolute/path/to/application.yml" ./platform.sh config --quiet
 ```
 
-For OpenRec v0.2.2 and later, use the [distribution wrapper](https://github.com/open-rec/openrec/tree/master/platform)
+For OpenRec v0.2.2 and later, use the [distribution wrapper](https://github.com/open-rec/openrec/tree/master/deploy/platform)
 or its normal standalone and cluster startup scripts. They supply the recommendation dashboard,
 service scrape jobs, Kafka topics, Airflow DAGs and scheduler settings.

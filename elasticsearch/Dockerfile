@@ -2,10 +2,8 @@
 # openrec/elasticsearch — Elasticsearch with this platform's settings and a
 # self-signed certificate it generates for itself on first start.
 #
-# TLS and auth are on because the clients require them: rec-server's EsConfig
-# and openrec/init's EsUtil both hardcode the https scheme and always send
-# basic auth. Both also call withUnsafeTrustMaterial(), so a self-signed cert
-# is fine and the CA never has to leave the container.
+# HTTPS and basic authentication are enabled. Override ES_CLUSTER_NAME at
+# runtime without changing the node's hostname or certificate.
 #
 #   docker build -t openrec/elasticsearch:8.5.0 ./elasticsearch
 #   docker run -d --name elasticsearch -p 9200:9200 \
@@ -16,6 +14,8 @@
 
 ARG ELASTIC_BASE_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:8.5.0
 FROM ${ELASTIC_BASE_IMAGE}
+
+ENV ES_CLUSTER_NAME=elasticsearch
 
 USER root
 

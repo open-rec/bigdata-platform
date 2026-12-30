@@ -24,6 +24,10 @@ From this checkout with Docker Compose installed, run the [host checks](docs/get
 ./platform.sh down standalone
 ```
 
+For a smaller deployment, `./platform.sh up monitoring` starts Prometheus and Grafana.
+`./platform.sh up es` starts Elasticsearch with its exporter. See [individual
+services](docs/lifecycle.md#select-a-single-service) to run only the search node.
+
 The stop command keeps data. **`down -v` deletes volumes for both modes.**
 
 | Guide | What you can do |

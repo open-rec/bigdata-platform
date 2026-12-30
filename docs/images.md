@@ -4,32 +4,37 @@
 
 Run the shell examples from the `bigdata-platform` checkout.
 
-**Each component is its own image, built from its own Dockerfile with its configuration baked in.**
-`docker-compose.yml` only orchestrates them, so any component can equally be deployed on its own —
-`docker run openrec/hadoop:3.3.6 namenode` — or dropped into another compose file or a k8s manifest.
-Each image takes a **role** as its argument (`namenode`, `datanode`, `broker`, `master`, `worker`,
-`metastore`, ...); the header of every Dockerfile shows standalone usage.
+Each [component](lifecycle.md) selects a group of Compose services. Several services
+can run different roles of the same image. A component can also mix locally built
+images with upstream ones, as Elasticsearch does with its exporter.
+
+- `./platform.sh build <component>` builds local Dockerfiles for the component and
+  its dependencies. A selection with only upstream images has nothing to build.
+- `./platform.sh pull <component>` fetches upstream images. Airflow, PostgreSQL,
+  Prometheus, Grafana and exporters use these directly. Compose supplies their
+  commands, environment and mounts.
 
 | Component | Role in the platform | Image (built from) | Roles |
 |---|---|---|---|
 | ZooKeeper | coordination for Kafka and HBase | `openrec/zookeeper` (Apache tarball) | `server`, `cli` |
-| Kafka | the ingest queue `rec-server` publishes to | `openrec/kafka` (Apache tarball) | `broker`, `init` |
+| Kafka | event streaming | `openrec/kafka` (Apache tarball) | `broker`, `init` |
 | HDFS + YARN | storage and compute layer under Hive, HBase and Spark | `openrec/hadoop` (`apache/hadoop`) | `namenode`, `datanode`, `resourcemanager`, `nodemanager`, `historyserver`, `init` |
 | Hive | the warehouse: SQL and a metastore over HDFS, the data source for offline training | `openrec/hive` (`apache/hive`) | `metastore`, `hiveserver2`, `schematool`, `publish-libs`, `beeline` |
 | HBase | random-access KV store for large-scale point lookups | `openrec/hbase` (Apache tarball) | `master`, `regionserver`, `thrift`, `rest` |
 | Spark | batch and structured-streaming compute, Kafka connector included | `openrec/spark` (`spark:4.0.4-scala2.13-java21-python3-ubuntu`) | `master`, `worker`, `history`, `jupyter`, `submit`, `sql` |
 | Flink | stateful streaming compute with HDFS checkpoints | `openrec/flink` (`flink`) | `jobmanager`, `taskmanager` |
 | Airflow | lightweight daily Hive/Spark workflow orchestration | `apache/airflow` via DaoCloud's Docker Hub mirror | `api-server`, `scheduler`, `dag-processor`, `init` |
+| PostgreSQL | three independent stores for applications, Hive and Airflow | `postgres:${POSTGRES_VERSION}` | one database service per store |
 | Redis | online entity, event and filter state | `openrec/redis` (`redis`) | — |
 | Elasticsearch | versioned retrieval tables, text and vector indexes | `openrec/elasticsearch` (`docker.elastic.co`) | `server`, `certs` |
 | Prometheus + Grafana | metrics storage, queries, dashboards, and alerting foundation | upstream images via DaoCloud's Docker Hub mirror | — |
-
-Postgres, the Hive metastore database, is also deployed from an upstream image.
+| Exporters | metrics for Redis, Elasticsearch, Kafka and HBase | upstream images configured by `*_EXPORTER_IMAGE` | one per monitored component |
 
 ## Deploying a component on its own
 
-Because the configuration is inside the images rather than in this compose file, a component runs
-standalone with nothing from this repo but its own directory:
+For a complete component including its dependencies, use [the launcher](lifecycle.md).
+For custom deployments you can also build and run individual images directly.
+For example, these Hadoop roles use the configuration shipped in the image.
 
 ```shell
 docker build -t openrec/hadoop:3.3.6 ./hadoop
@@ -40,7 +45,7 @@ docker run -d --network bigdata --name datanode-1                          openr
 docker run --rm --network bigdata                                          openrec/hadoop:3.3.6 init
 ```
 
-The same pattern applies to the rest — the role is the container's argument:
+Other role-based images also accept a role as the container argument.
 
 ```shell
 docker run -d --name zookeeper-1 -p 2181:2181 \
@@ -68,10 +73,12 @@ Where the configuration for each image lives:
 | `openrec/hbase` | `hbase/conf/hbase-site.xml`, `hbase-env.sh` | `HBASE_ROLE` or role argument, `HBASE_HEAPSIZE` |
 | `openrec/spark` | `spark/conf/spark-defaults.conf` | role argument, `SPARK_*` |
 | `openrec/redis` | `redis/redis.conf` | extra `redis-server` flags |
-| `openrec/elasticsearch` | `elasticsearch/conf/elasticsearch.yml` | `ELASTIC_PASSWORD`, `ES_JAVA_OPTS` |
+| `openrec/elasticsearch` | `elasticsearch/conf/elasticsearch.yml` | `ES_CLUSTER_NAME`, `ELASTIC_PASSWORD`, `ES_JAVA_OPTS` |
 
-The compose file bind-mounts `spark-defaults.conf`, `hive-site.xml`, and the Hadoop XML files needed
-by Hive's HDFS/Tez clients. Those can be edited and picked up with a restart instead of a rebuild.
+Compose mounts `spark-defaults.conf`, `hive-site.xml`, the Hadoop XML files needed
+by Hive's HDFS/Tez clients and [Elasticsearch settings](storage.md#elasticsearch).
+See [Airflow](../airflow), [monitoring](monitoring.md) and [PostgreSQL](storage.md#postgresql)
+for the files mounted into upstream images.
 
 ## Optional embedding inference
 
