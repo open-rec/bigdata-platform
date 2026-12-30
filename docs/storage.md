@@ -11,6 +11,12 @@ It joins the Compose network at `postgresql:5432` and publishes no host port. Th
 metastore and Airflow databases retain separate credentials, volumes and lifecycles.
 Cluster includes this profile. Standalone omits it.
 
+The application, Hive metastore and Airflow metadata services all use the
+upstream `postgres:${POSTGRES_VERSION}` image. Changing the tag in `.env`
+affects all three. Plan upgrades for each data volume before changing major
+versions. Only the application database mounts [10-app.sh](../postgresql/10-app.sh)
+in `/docker-entrypoint-initdb.d/`.
+
 Set `APP_DB_ADMIN_PASSWORD` and `APP_DB_PASSWORD` before creating the volume. The
 development defaults are suitable only for an isolated example. Set `APP_DB_NAME` and
 `APP_DB_USER` to override the default `application` database and login. The initialization
@@ -93,48 +99,43 @@ hbase> scan 'demo'
 
 ## Redis
 
-Single node on 6379, **no password**, AOF plus RDB persistence, config in `redis/redis.conf`
-(bind-mounted, so edits need only `./platform.sh restart redis`). `maxmemory` and
-`maxmemory-policy` come from `.env` as command-line overrides.
-
-No password is a compatibility requirement, not laziness: `rec-server`'s `RedisConfig`,
-`openrec/init`'s `RedisUtil` and `rank-engine`'s client all connect without credentials, so a
-`requirepass` here would break all three. Same story for clustering — see the caveats.
-
-This is the store `openrec/init` seeds and every recommendation request reads. Online entities use
-`item:{itemId}` and `user:{userId}` strings; behavior uses
-`event:{userId}:{scene}:{type}` sorted sets; development recall tables use
-`i2i:{itemId}:{scene}`, `hot:{scene}`, and `new:{scene}` sorted sets:
+Redis runs on port 6379 in the Compose network with AOF and RDB persistence.
+The development setup has **no password**. Configure clients together with the
+server if enabling authentication. The image includes [redis.conf](../redis/redis.conf).
+After editing it, run `./platform.sh build redis` and `./platform.sh up redis`.
+Compose reads `REDIS_MAXMEMORY` and `REDIS_MAXMEMORY_POLICY` from `.env`.
 
 ```shell
 ./platform.sh shell redis
-redis> keys item:*
-redis> zrange i2i:{item_1}:scene_0 0 -1 withscores
+redis> ping
+redis> info persistence
 ```
 
 ## Elasticsearch
 
-Single node on 9200 holding the per-scene vector index `EmbeddingNode` kNN-searches
-(`{scene}-item-vector-index`). The online recall aliases and storage contract are documented by
-`rec-server`'s `RecallStore` section.
+The platform starts one HTTPS node with basic authentication and its exporter.
+The cluster name defaults to `elasticsearch`. Set `ES_CLUSTER_NAME` in `.env` or
+in the launching shell to override it. The node name, certificate and internal
+address `https://elasticsearch:9200` stay the same. The OpenRec launcher supplies
+its own default, `openrec-es`.
 
-**TLS and auth are on**, because the clients demand it: `EsConfig` (rec-server) and `EsUtil`
-(openrec/init) both hardcode the `https` scheme and always send basic auth. They also call
-`withUnsafeTrustMaterial()`, so a self-signed certificate is fine and the CA never has to leave the
-container.
-
-The image generates that CA and node certificate itself, in its entrypoint, on first start — no
-separate init container, which is what keeps a bare `docker run openrec/elasticsearch server`
-self-sufficient. It skips generation when the certs are already in the `elastic-certs` volume. All
-the settings are in `elasticsearch/conf/elasticsearch.yml`; do not also pass them as environment
-variables, because the image turns env vars into `-E` overrides and a setting given twice stops the
-node from starting.
-
-The password is `ELASTIC_PASSWORD` in `.env` (default `openrec-es-password`). Unlike a host install
-of Elasticsearch 8, nothing is auto-generated and printed once — you set it, so there is nothing to
-recover.
+The image includes [elasticsearch.yml](../elasticsearch/conf/elasticsearch.yml).
+Compose also mounts it read-only so cached images use the current settings.
+After changing the name, run `up es` to recreate the container with the new
+environment. A plain restart reuses the previous environment. The data and
+certificate volumes persist. For direct `docker run`, rebuild the image once
+when upgrading from a version that baked in a fixed name.
 
 ```shell
-curl -k -u elastic:openrec-es-password https://localhost:9200/_cluster/health?pretty
-curl -k -u elastic:openrec-es-password https://localhost:9200/_cat/indices?v
+ES_CLUSTER_NAME=lab-search ./platform.sh up es
+./platform.sh smoke es
+```
+
+To inspect a running node, including one started without its exporter, query it
+inside the container. The entrypoint generates the CA and node certificate on
+first start. The password comes from `ELASTIC_PASSWORD`.
+
+```shell
+docker compose --profile elasticsearch exec -T elasticsearch \
+  sh -c 'curl -fsS --cacert config/certs/ca/ca.crt -u "elastic:$ELASTIC_PASSWORD" "https://localhost:9200/_cluster/health?pretty"'
 ```

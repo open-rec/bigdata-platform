@@ -12,7 +12,7 @@
 #   ./platform.sh ps
 #   ./platform.sh logs [service...]
 #   ./platform.sh restart [service...]
-#   ./platform.sh build [component...]  every component has its own Dockerfile
+#   ./platform.sh build [component...]  build only images with local Dockerfiles
 #   ./platform.sh pull [mode|component...] pre-pull third-party images
 #   ./platform.sh init [component...]   re-run the bootstrap one-shots
 #   ./platform.sh smoke [component...]  verify what is running
@@ -149,9 +149,8 @@ running() {
   [[ -n "$(compose ps -q "$1" 2>/dev/null)" ]]
 }
 
-# One service per component is enough to build its image: every role of a
-# component (namenode/datanode/init, master/worker/thrift, ...) runs the same
-# image, so building a second one would just hit the cache.
+# One target per locally built image. Compose pulls upstream services such
+# as PostgreSQL, Airflow and exporters separately.
 build_targets() {
   case "$1" in
     zookeeper)     echo "zookeeper-1" ;;
@@ -162,7 +161,6 @@ build_targets() {
     hbase)         echo "hbase-master" ;;
     spark)         echo "spark-master" ;;
     flink)         echo "flink-jobmanager" ;;
-    airflow)       echo "" ;;
     redis)         echo "redis" ;;
     elasticsearch) echo "elasticsearch" ;;
     vllm)          echo "vllm" ;;
@@ -209,12 +207,7 @@ cmd_up() {
   fi
   note "state"
   compose ps
-  cat <<'EOF'
-
-Bring-up is asynchronous: healthchecks and the bootstrap one-shots take a
-minute or two on a cold start. Watch with `./platform.sh ps` and verify with
-`./platform.sh smoke`.
-EOF
+  printf '\nStartup is asynchronous. Check ./platform.sh ps, then run ./platform.sh smoke %s\n' "${requested[*]}"
 }
 
 cmd_down() {
@@ -433,6 +426,11 @@ smoke_elasticsearch() {
   # https + basic auth, exactly how rec-server's EsConfig connects.
   check "elasticsearch cluster health" compose exec -T elasticsearch \
     bash -c 'curl -sf --cacert config/certs/ca/ca.crt -u "elastic:$ELASTIC_PASSWORD" "https://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=10s"'
+  check "elasticsearch cluster name" compose exec -T elasticsearch bash -ec '
+    actual=$(curl -sf --cacert config/certs/ca/ca.crt -u "elastic:$ELASTIC_PASSWORD" "https://localhost:9200/_cat/health?h=cluster")
+    echo "expected ${ES_CLUSTER_NAME:?}, got $actual"
+    [[ "$actual" == "$ES_CLUSTER_NAME" ]]
+  '
   check "elasticsearch rejects anonymous" compose exec -T elasticsearch \
     bash -c '! curl -sf --cacert config/certs/ca/ca.crt https://localhost:9200/_cluster/health'
 }
@@ -552,7 +550,7 @@ open-rec bigdata-platform — docker compose control script
   ./platform.sh ps                    container state
   ./platform.sh logs [service...]     follow logs
   ./platform.sh restart <service...>  restart named services
-  ./platform.sh build [mode|component...] build images (default: standalone)
+  ./platform.sh build [mode|component...] build local images (default: standalone)
   ./platform.sh pull [mode|component...] pre-pull third-party images (default: all)
   ./platform.sh init [mode|component...] re-run bootstrap one-shots
   ./platform.sh smoke [mode|component...] verify a mode (default: standalone)
@@ -564,7 +562,11 @@ modes:
   cluster    -> ${CLUSTER_COMPONENTS[*]}
 
 components: ${COMPONENTS[*]}
-compatibility aliases: storage (= standalone), all (= cluster), es (= elasticsearch)
+aliases: storage (= standalone), all (= cluster), es (= elasticsearch), pg/postgres (= postgresql)
+
+Components are groups of services. For example, up monitoring starts Prometheus
+and Grafana. up es starts Elasticsearch and its exporter. For just the node,
+run docker compose --profile elasticsearch up -d elasticsearch.
 
 dependency closures (used by up/build/pull/init/smoke):
   kafka -> zookeeper kafka          hive  -> hdfs yarn hive

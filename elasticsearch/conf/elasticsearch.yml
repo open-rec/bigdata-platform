@@ -1,13 +1,9 @@
 # ---------------------------------------------------------------------------
-# Baked into openrec/elasticsearch.
-#
-# Do not also pass these as environment variables: the Elasticsearch docker
-# image turns env vars into -E overrides, and a setting present both here and
-# on the command line makes the node refuse to start. Only ELASTIC_PASSWORD and
-# ES_JAVA_OPTS are meant to come from the environment.
+# Packaged for docker run and mounted read-only by Compose. The cluster name
+# is independent of the node name, service DNS and certificate paths.
 # ---------------------------------------------------------------------------
 
-cluster.name: openrec-es
+cluster.name: ${ES_CLUSTER_NAME}
 node.name: elasticsearch
 network.host: 0.0.0.0
 http.port: 9200

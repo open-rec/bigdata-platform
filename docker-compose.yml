@@ -1,11 +1,8 @@
 # ===========================================================================
 # open-rec bigdata-platform
 #
-# Orchestration only. Every component is its own image, built from its own
-# Dockerfile with its configuration baked in, so each one can also be deployed
-# standalone (`docker run openrec/hadoop:3.3.6 namenode`) — see the header of
-# each Dockerfile. What lives here is the wiring: which roles run, how they
-# find each other, which ports reach the host, and in what order they start.
+# Profiles combine locally built images with upstream images. See docs/images.md
+# for the build contexts, roles and runtime configuration mounts.
 #
 # Services are grouped into profiles; nothing starts unless its profile is on:
 #
@@ -19,8 +16,8 @@
 #   flink          jobmanager + 2 taskmanagers
 #   airflow        LocalExecutor scheduler + API/UI + DAG processor
 #   postgresql     general-purpose application database
-#   redis          serving-layer KV store for rec-server
-#   elasticsearch  serving-layer vector index (TLS + auth)
+#   redis          key-value store + Redis exporter
+#   elasticsearch  search and vector indexes (TLS + auth) + ES exporter
 #   monitoring     Prometheus metrics storage + Grafana dashboards
 #
 # Use ./platform.sh with the peer `standalone` or `cluster` modes; it expands
@@ -129,6 +126,7 @@ x-spark: &spark-image
     context: ./spark
     args:
       SPARK_BASE_IMAGE: ${SPARK_BASE_IMAGE}
+      SPARK_PIP_INDEX_URL: ${SPARK_PIP_INDEX_URL:-https://pypi.org/simple}
       SPARK_VERSION: ${SPARK_VERSION}
       KAFKA_CLIENTS_VERSION: ${KAFKA_CLIENTS_VERSION}
       COMMONS_POOL2_VERSION: ${COMMONS_POOL2_VERSION}
@@ -1018,7 +1016,7 @@ services:
   # broker or permanently running worker pool is required.
   # =========================================================================
   airflow-db:
-    image: postgres:15-alpine
+    image: postgres:${POSTGRES_VERSION}
     container_name: airflow-db
     hostname: airflow-db
     profiles: ["airflow"]
@@ -1115,8 +1113,8 @@ services:
     networks: [openrec-bigdata]
     command: ["server"]
     environment:
-      # Settings live in elasticsearch/conf/elasticsearch.yml. Passing one here
-      # as well would duplicate it and stop the node from starting.
+      # elasticsearch.yml expands this variable at node startup.
+      ES_CLUSTER_NAME: ${ES_CLUSTER_NAME:-elasticsearch}
       ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
       ES_JAVA_OPTS: ${ELASTIC_HEAP}
       OPENREC_ES_DISK_LOW: ${OPENREC_ES_DISK_LOW:-}
@@ -1128,6 +1126,8 @@ services:
     ports:
       - "${ELASTIC_HTTP_PORT}:9200"
     volumes:
+      # Apply the same settings when upgrading with a cached 8.5.0 image.
+      - ./elasticsearch/conf/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - elastic-data:/usr/share/elasticsearch/data
       - elastic-certs:/usr/share/elasticsearch/config/certs
     healthcheck:
