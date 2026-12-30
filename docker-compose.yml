@@ -126,6 +126,7 @@ x-spark: &spark-image
     context: ./spark
     args:
       SPARK_BASE_IMAGE: ${SPARK_BASE_IMAGE}
+      SPARK_PIP_INDEX_URL: ${SPARK_PIP_INDEX_URL:-https://pypi.org/simple}
       SPARK_VERSION: ${SPARK_VERSION}
       KAFKA_CLIENTS_VERSION: ${KAFKA_CLIENTS_VERSION}
       COMMONS_POOL2_VERSION: ${COMMONS_POOL2_VERSION}

@@ -2,6 +2,7 @@
 
 ## 0.2.7 — 2026-12-30
 
+- Build Spark with PyPI in CI and allow local mirrors through `SPARK_PIP_INDEX_URL`.
 - Start individual services or groups such as monitoring with their required dependencies. Select only local Dockerfiles for image builds.
 - Default the independent Elasticsearch cluster to `elasticsearch`. Check the configured identity in the smoke test. OpenRec supplies `openrec-es` in both modes.
 - Use the same configurable PostgreSQL image tag for the separate application, Airflow and Hive databases.

@@ -85,3 +85,13 @@ for the files mounted into upstream images.
 The `vllm` component has its own [Dockerfile and configuration](../vllm/README.md).
 Use `platform.sh build/up/smoke vllm` with a configured local model mount and GPU.
 It is not part of the default standalone/cluster dependency closure.
+
+## Spark package index
+
+The Spark image uses PyPI by default, including direct Docker builds in CI.
+To use a domestic mirror for a local build, run the command below. The same
+build argument works with `docker build --build-arg SPARK_PIP_INDEX_URL=...`.
+
+```bash
+SPARK_PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple ./platform.sh build spark
+```

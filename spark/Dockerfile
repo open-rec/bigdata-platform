@@ -49,6 +49,7 @@ COPY --from=jars /tmp/jars/ /opt/spark/jars/
 
 # PEP 668 marks the distro Python as externally managed on newer bases; pip
 # below 23 ignores this variable, so it is safe either way.
+ARG SPARK_PIP_INDEX_URL=https://pypi.org/simple
 ENV PIP_BREAK_SYSTEM_PACKAGES=1
 RUN set -eux; \
     if ! python3 -m pip --version >/dev/null 2>&1; then \
@@ -57,7 +58,7 @@ RUN set -eux; \
       rm -rf /var/lib/apt/lists/*; \
     fi; \
     python3 -m pip install --no-cache-dir \
-      --index-url https://mirrors.aliyun.com/pypi/simple/ \
+      --index-url "${SPARK_PIP_INDEX_URL}" \
       "jupyterlab==${JUPYTERLAB_VERSION}" \
       "happybase==${HAPPYBASE_VERSION}" \
       "elasticsearch==${ELASTICSEARCH_PY_VERSION}" \
