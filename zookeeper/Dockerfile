@@ -14,6 +14,7 @@
 ARG JRE_BASE_IMAGE=eclipse-temurin:11-jre-jammy
 FROM ${JRE_BASE_IMAGE}
 
+ARG APACHE_DIST_URL=https://archive.apache.org/dist
 ARG ZOOKEEPER_VERSION=3.9.2
 
 RUN set -eux; \
@@ -22,8 +23,12 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
-    curl -fsSL -o /tmp/zookeeper.tar.gz \
-      "https://mirrors.huaweicloud.com/apache/zookeeper/zookeeper-${ZOOKEEPER_VERSION}/apache-zookeeper-${ZOOKEEPER_VERSION}-bin.tar.gz"; \
+    archive="zookeeper/zookeeper-${ZOOKEEPER_VERSION}/apache-zookeeper-${ZOOKEEPER_VERSION}-bin.tar.gz"; \
+    curl -fsSL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 600 \
+      -o /tmp/zookeeper.tar.gz "${APACHE_DIST_URL%/}/$archive"; \
+    if [ "${archive##*/}" = "apache-zookeeper-3.9.2-bin.tar.gz" ]; then \
+      echo "2b5ae02d618a27ca8cd54924855d5344263b7d9dee760181f9d66bafa9230324d2ad31786895f0654c969dc38d4a3d0077f74cc376b58b5fa2fb94beb1ab445f  /tmp/zookeeper.tar.gz" | sha512sum -c -; \
+    fi; \
     tar -xzf /tmp/zookeeper.tar.gz -C /opt; \
     ln -s "/opt/apache-zookeeper-${ZOOKEEPER_VERSION}-bin" /opt/zookeeper; \
     rm -f /tmp/zookeeper.tar.gz; \

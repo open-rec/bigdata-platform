@@ -97,3 +97,9 @@ build argument works with `docker build --build-arg SPARK_PIP_INDEX_URL=...`.
 ```bash
 SPARK_PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple ./platform.sh build spark
 ```
+
+Kafka, HBase and ZooKeeper use the Apache archive by default. Set
+`APACHE_DIST_URL` to a mirror root with the same directory layout for local
+builds. Interrupted transfers are retried. The Dockerfiles verify SHA-512 for
+the bundled versions. When updating those versions, update their pinned
+checksums as well.

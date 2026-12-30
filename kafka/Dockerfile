@@ -21,6 +21,7 @@
 ARG JRE_BASE_IMAGE=eclipse-temurin:11-jre-jammy
 FROM ${JRE_BASE_IMAGE}
 
+ARG APACHE_DIST_URL=https://archive.apache.org/dist
 ARG KAFKA_VERSION=3.7.1
 ARG KAFKA_SCALA_VERSION=2.13
 
@@ -30,8 +31,12 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
-    curl -fsSL -o /tmp/kafka.tgz \
-      "https://mirrors.huaweicloud.com/apache/kafka/${KAFKA_VERSION}/kafka_${KAFKA_SCALA_VERSION}-${KAFKA_VERSION}.tgz"; \
+    archive="kafka/${KAFKA_VERSION}/kafka_${KAFKA_SCALA_VERSION}-${KAFKA_VERSION}.tgz"; \
+    curl -fsSL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 600 \
+      -o /tmp/kafka.tgz "${APACHE_DIST_URL%/}/$archive"; \
+    if [ "${archive##*/}" = "kafka_2.13-3.7.1.tgz" ]; then \
+      echo "78e985235d245ba9e2951a82e723a62b8aba8b74a2c8376f7271906af715a36de9142c446096f13fd4bff3a4c10f1d080eb924e91e2256ec2db779906fd6737d  /tmp/kafka.tgz" | sha512sum -c -; \
+    fi; \
     tar -xzf /tmp/kafka.tgz -C /opt; \
     ln -s "/opt/kafka_${KAFKA_SCALA_VERSION}-${KAFKA_VERSION}" /opt/kafka; \
     rm -f /tmp/kafka.tgz; \
